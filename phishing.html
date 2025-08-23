@@ -5,16 +5,144 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Training Demo — Suspicious Login Page</title>
   <style>
-    /* ... CSS styles remain unchanged ... */
+    :root {
+      --bg: #0f172a; /* slate-900 */
+      --card: #111827; /* gray-900 */
+      --muted: #9ca3af; /* gray-400 */
+      --text: #e5e7eb; /* gray-200 */
+      --accent: #22c55e; /* green-500 */
+      --warn: #f59e0b; /* amber-500 */
+      --danger: #ef4444; /* red-500 */
+      --link: #60a5fa; /* blue-400 */
+      --border: #1f2937; /* gray-800 */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1000px 600px at 80% -10%, #1f2937 0, transparent 70%), var(--bg);
+      color: var(--text);
+      min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    }
+    .wrap { width: 100%; max-width: 980px; display: grid; gap: 24px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .badge { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .card h2 { margin: 0 0 12px; font-size: 22px; letter-spacing: .2px; }
+    .card p { color: var(--muted); margin: 0 0 8px; line-height: 1.5; }
+
+    .login { padding: 28px; }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    label { color: var(--muted); font-size: 14px; }
+    input[type="text"], input[type="password"] {
+      background: #0b1220; border: 1px solid var(--border); padding: 12px 14px; border-radius: 12px; color: var(--text); outline: none; transition: border .2s, box-shadow .2s;
+    }
+    input:focus { border-color: #334155; box-shadow: 0 0 0 4px rgba(59,130,246,.15); }
+    .actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: #0b1220; color: var(--text); padding: 12px 16px; border-radius: 12px; cursor: pointer; transition: transform .05s ease, background .2s, border .2s;
+    }
+    .btn:hover { background: #0d1526; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { background: #0ea5e9; border-color: #0284c7; color: #04131f; font-weight: 600; }
+
+    .notice { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; border: 1px dashed #475569; color: #cbd5e1; background: rgba(2,6,23,.4); padding: 10px 12px; border-radius: 12px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); margin-top: 6px; flex: 0 0 auto; }
+
+    .edu { padding: 24px; display: grid; gap: 12px; }
+    .edu ul { margin: 0; padding-left: 18px; color: var(--muted); }
+    .edu li { margin: 8px 0; }
+
+    .footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; }
+    .modal { width: 100%; max-width: 560px; background: #0b1220; border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: var(--shadow); }
+    .modal h3 { margin: 0 0 10px; }
+    .modal p { color: var(--muted); }
+    .modal .ok { margin-top: 14px; }
+
+    .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,.02); font-size: 12px; color: var(--muted); }
+    a { color: var(--link); text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- ... HTML structure remains unchanged ... -->
+    <header>
+      <div>
+        <div class="pill">Security Awareness Training Demo</div>
+        <h1 style="margin:8px 0 0;font-size:28px;letter-spacing:.3px">Suspicious Login Page (Safe Simulation)</h1>
+        <p style="margin:6px 0 0;color:var(--muted)"><strong>FOR TESTING/TRAINING ONLY — DO NOT ENTER REAL CREDENTIALS.</strong> This page does <em>not</em> send or store any data.</p>
+      </div>
+      <span class="badge">Static-only · No data leaves your browser</span>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: Faux login (front-end only) -->
+      <section class="card login">
+        <h2>Sign in to "Acme Portal"</h2>
+        <p class="notice"><span class="dot"></span>Warning signs: generic branding, mismatched domain, urgent tone, and requests for passwords outside official SSO.</p>
+        <form id="login-form" aria-describedby="helper">
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="text" placeholder="you@example.com" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="off" required>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn primary">Sign in</button>
+            <button type="reset" class="btn">Reset</button>
+          </div>
+          <p id="helper" class="footer">Submitting will display a <em>training message</em>. No data is sent anywhere.</p>
+        </form>
+      </section>
+
+      <!-- RIGHT: Education panel -->
+      <aside class="card edu">
+        <h2>How to spot a phish</h2>
+        <ul>
+          <li><strong>Check the URL:</strong> Look for typos, subdomains, or unfamiliar hosts. 
+            <span class="pill">example: <code>github.io/acme-portal</code> ≠ <code>portal.acme.com</code></span>
+          </li>
+          <li><strong>Analyze the request:</strong> Real services rarely ask you to re-enter a password from a random link.</li>
+          <li><strong>Look at the tone:</strong> Urgent threats ("account will be deleted in 1 hour") are classic red flags.</li>
+          <li><strong>Suspicious forms:</strong> Static hosts can show a form but must post elsewhere to actually steal data. That indirection is a clue.</li>
+          <li><strong>Report:</strong> Use your organization's phishing report mechanism (or email provider's report feature).</li>
+        </ul>
+        <div class="footer">Tip: Hover links to preview their true destination.</div>
+      </aside>
+    </div>
+
+    <div class="footer">© Training Demo — For educational purposes only.</div>
   </div>
 
+  <!-- Modal (education message) -->
   <div class="modal-backdrop" id="modal">
-    <!-- ... Modal structure remains unchanged ... -->
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <h3 id="m-title">Nice catch — this was a simulation</h3>
+      <p>
+        This page is a <strong>static-only</strong> demo. Your entries never left your browser. In real attacks, the form would submit to an external server. 
+        That’s one way defenders spot abuse on static hosts.
+      </p>
+      <div id="echo" class="notice" style="margin-top:10px">
+        <span class="dot"></span>
+        <div>
+          <strong>Training Echo (local only):</strong>
+          <div id="echo-text" style="margin-top:6px; white-space: pre-wrap;"></div>
+        </div>
+      </div>
+      <ul style="color:var(--muted); padding-left: 18px; margin: 10px 0 0;">
+        <li>Never enter credentials after clicking links from unsolicited emails.</li>
+        <li>Verify the domain, certificate, and context before signing in.</li>
+        <li>Report suspicious pages to your security team or platform provider.</li>
+      </ul>
+      <button class="btn ok" id="ok">Okay, got it</button>
+    </div>
   </div>
 
   <script>
@@ -31,53 +159,30 @@
 
       form.addEventListener('submit', function(e){
         e.preventDefault();
+        // Read values locally (no network calls) and show them back to the user for training.
         const email = sanitize(document.getElementById('email').value);
         const password = sanitize(document.getElementById('password').value);
-        
-        // Log credentials to file (server-side simulation)
-        fetch('/log_credentials', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({email, password})
-        })
-        .then(() => {
-          if (echoText) {
-            echoText.textContent = `Credentials saved to server:
+        if (echoText) {
+          echoText.textContent = `You typed (local only):
 Email: ${email}
-Password: ${password}`;
-          }
-          form.reset();
-          modal.style.display = 'flex';
-        })
-        .catch(err => console.error('Error saving credentials:', err));
-      });
+Password: ${password}
 
+This is a safe simulation. In a real phish, this data would be exfiltrated to an attacker-controlled server.`;
+        }
+        // Ensure credentials are not stored or transmitted beyond this page.
+        if (form && form.reset) form.reset();
+        modal.style.display = 'flex';
+      });
       ok.addEventListener('click', function(){
         modal.style.display = 'none';
       });
-
+      // Optional: block Enter key default submit to ensure modal path.
       form.addEventListener('keydown', function(e){
         if (e.key === 'Enter') {
           e.preventDefault();
         }
       });
     })();
-  </script>
-  
-  <script>
-    // Server-side endpoint simulation
-    function handleCredentialLog(req, res) {
-      const { email, password } = req.body;
-      const logEntry = `[${new Date().toISOString()}] Email: ${email}, Password: ${password}\n`;
-      
-      fs.appendFileSync('cred.log', logEntry);
-      res.status(200).send('Logged successfully');
-    }
-    
-    // Express-like routing example
-    const routes = {
-      '/log_credentials': handleCredentialLog
-    };
   </script>
 </body>
 </html>
